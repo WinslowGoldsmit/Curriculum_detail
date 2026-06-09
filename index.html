@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winslow Goldsmith — 2 Year Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f0e8;
+    --aged: #e8e0cc;
+    --accent: #c4391c;
+    --gold: #b8860b;
+    --muted: #7a6e5f;
+    --done: #2d6a4f;
+    --line: #d4c9b0;
+    --panel: #1a1714;
+    --panel-text: #f0e8d8;
+    --panel-muted: #8a7d6a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--panel);
+    color: var(--panel-text);
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: 3px solid var(--accent);
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  header p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--panel-muted);
+    margin-top: 0.3rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* ── STATUS PANEL ── */
+  #status-panel {
+    background: var(--panel);
+    color: var(--panel-text);
+    padding: 1.8rem 2.5rem;
+    border-bottom: 1px solid #333;
+  }
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .stat-field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--panel-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+  }
+  .stat-field input, .stat-field textarea {
+    width: 100%;
+    background: #2a2520;
+    border: 1px solid #3a342c;
+    color: var(--panel-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .stat-field input:focus, .stat-field textarea:focus {
+    border-color: var(--accent);
+  }
+  .stat-field textarea { resize: vertical; min-height: 60px; }
+
+  .status-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.5rem 1.2rem;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #a82f14; }
+  .btn-secondary { background: #2a2520; color: var(--panel-muted); border: 1px solid #3a342c; }
+  .btn-secondary:hover { color: var(--panel-text); border-color: #555; }
+  .btn-success { background: var(--done); color: white; }
+
+  /* ── CURRENT WEEK BANNER ── */
+  #week-banner {
+    background: var(--accent);
+    color: white;
+    padding: 0.8rem 2.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  #week-banner strong { font-size: 1rem; }
+  .banner-progress { flex: 1; min-width: 200px; }
+  .progress-bar { height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px; margin-top: 0.3rem; }
+  .progress-fill { height: 100%; background: white; border-radius: 2px; transition: width 0.5s; }
+
+  /* ── QUARTERS ── */
+  main { padding: 2rem 2.5rem; }
+
+  .year-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .quarter {
+    border: 1px solid var(--line);
+    margin-bottom: 1rem;
+    border-radius: 3px;
+    overflow: hidden;
+    background: white;
+  }
+  .quarter.active { border-color: var(--accent); }
+  .quarter.future { opacity: 0.7; }
+
+  .quarter-header {
+    display: flex;
+    align-items: center;
+    padding: 1.2rem 1.5rem;
+    cursor: pointer;
+    user-select: none;
+    gap: 1rem;
+    transition: background 0.15s;
+  }
+  .quarter-header:hover { background: var(--aged); }
+  .quarter-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    min-width: 2rem;
+  }
+  .quarter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    flex: 1;
+  }
+  .quarter-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: right;
+  }
+  .quarter-toggle {
+    font-size: 0.8rem;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+  .quarter.open .quarter-toggle { transform: rotate(90deg); }
+
+  .quarter-body { display: none; }
+  .quarter.open .quarter-body { display: block; }
+
+  /* ── QUARTER THESIS ── */
+  .quarter-thesis {
+    background: var(--aged);
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.5rem;
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .quarter-thesis strong {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  /* ── MONTHS ── */
+  .months { padding: 0 1.5rem 1.5rem; }
+  .month {
+    margin-top: 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+  .month-header {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    gap: 0.8rem;
+    background: #fafaf8;
+    user-select: none;
+  }
+  .month-header:hover { background: var(--aged); }
+  .month-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .month-title { flex: 1; font-weight: bold; font-size: 0.9rem; }
+  .month-progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+  .month-body { display: none; padding: 0.5rem; }
+  .month.open .month-body { display: block; }
+
+  /* ── WEEKS ── */
+  .week {
+    border: 1px solid var(--line);
+    margin: 0.4rem 0;
+    border-radius: 2px;
+    background: white;
+  }
+  .week.locked { opacity: 0.5; }
+  .week-header {
+    display: flex;
+    align-items: center;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    gap: 0.8rem;
+    user-select: none;
+  }
+  .week-header:hover { background: var(--aged); }
+  .week-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    min-width: 3.5rem;
+  }
+  .week-goal { flex: 1; font-size: 0.85rem; }
+  .week-stats {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-align: right;
+  }
+  .lock-icon { font-size: 0.7rem; }
+
+  .week-body { display: none; padding: 0.5rem 1rem 1rem; }
+  .week.open .week-body { display: block; }
+
+  /* ── WEEK SUMMARY ── */
+  .week-summary {
+    background: var(--aged);
+    padding: 0.8rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 0.8rem;
+    font-size: 0.82rem;
+  }
+  .week-summary strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .week-progress { margin-bottom: 1rem; }
+  .week-progress-bar { height: 6px; background: var(--line); border-radius: 3px; }
+  .week-progress-fill { height: 100%; background: var(--done); border-radius: 3px; transition: width 0.4s; }
+  .week-progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  /* ── UNLOCK OVERRIDE ── */
+  .unlock-bar {
+    background: #fff8e1;
+    border: 1px solid #f0d060;
+    padding: 0.6rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .unlock-bar span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: #7a6000;
+  }
+  .unlock-bar input {
+    flex: 1;
+    min-width: 150px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.75rem;
+    border: 1px solid #d4b800;
+    border-radius: 2px;
+    font-family: 'Libre Baskerville', serif;
+  }
+
+  /* ── DAYS ── */
+  .days-grid { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .day {
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: white;
+    overflow: hidden;
+  }
+  .day.sunday { border-color: var(--gold); }
+  .day.completed { background: #f0fff4; border-color: #a8d5b5; }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 0.9rem;
+    cursor: pointer;
+    gap: 0.8rem;
+    user-select: none;
+  }
+  .day-header:hover { background: var(--aged); }
+
+  .day-check {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--done);
+    flex-shrink: 0;
+  }
+  .day-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    min-width: 2.5rem;
+  }
+  .day-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .type-study { background: #e3f2fd; color: #1565c0; }
+  .type-ship { background: #fce4ec; color: #c62828; }
+  .type-interview { background: #e8f5e9; color: #2e7d32; }
+  .type-build { background: #fff3e0; color: #e65100; }
+  .type-write { background: #f3e5f5; color: #6a1b9a; }
+  .type-rest { background: #f5f5f5; color: #757575; }
+  .type-log { background: #fff8e1; color: #f57f17; }
+  .type-test { background: #e0f7fa; color: #006064; }
+
+  .day-title { flex: 1; font-size: 0.82rem; }
+  .day-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .day-body { display: none; padding: 0.8rem 1rem 1rem 1rem; border-top: 1px solid var(--line); }
+  .day.open .day-body { display: block; }
+
+  .day-instruction {
+    font-size: 0.84rem;
+    margin-bottom: 0.8rem;
+    line-height: 1.65;
+    color: #2a2520;
+  }
+
+  .resources {
+    margin: 0.6rem 0;
+  }
+  .resources-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .resource-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0.2rem 0.3rem 0.2rem 0;
+    padding: 0.25rem 0.7rem;
+    background: var(--aged);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .resource-link:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .evidence-field { margin-top: 0.8rem; }
+  .evidence-field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+  .evidence-field textarea {
+    width: 100%;
+    min-height: 70px;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    resize: vertical;
+    background: #fafaf8;
+    outline: none;
+    transition: border-color 0.2s;
+    color: var(--ink);
+  }
+  .evidence-field textarea:focus { border-color: var(--accent); }
+
+  /* ── SUNDAY LOG ── */
+  .sunday-log {
+    background: #fffdf0;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    padding: 0.8rem 1rem;
+    margin-top: 0.5rem;
+  }
+  .sunday-log-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+  .sunday-log .log-field { margin-bottom: 0.6rem; }
+  .sunday-log .log-field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+  .sunday-log .log-field input,
+  .sunday-log .log-field textarea {
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid #e0d080;
+    border-radius: 2px;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.8rem;
+    background: white;
+    outline: none;
+  }
+  .sunday-log .log-field textarea { min-height: 55px; resize: vertical; }
+
+  /* ── QUARTER CHECKLIST ── */
+  .quarter-checklist {
+    margin: 1rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 1rem;
+    background: #fafaf8;
+  }
+  .checklist-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 0.4rem;
+    font-size: 0.82rem;
+  }
+  .checklist-item input[type="checkbox"] { margin-top: 0.2rem; accent-color: var(--done); }
+
+  /* ── SCAFFOLD QUARTERS ── */
+  .scaffold-body {
+    padding: 1.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-style: italic;
+    border-top: 1px solid var(--line);
+  }
+  .deliverables-list {
+    margin-top: 1rem;
+    list-style: none;
+  }
+  .deliverables-list li {
+    padding: 0.3rem 0;
+    border-bottom: 1px dotted var(--line);
+    font-size: 0.82rem;
+    color: var(--ink);
+    font-style: normal;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .deliverables-list li::before { content: "◇"; color: var(--muted); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    color: var(--panel-text);
+    border-radius: 3px;
+    max-width: 700px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 2rem;
+  }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+  .modal p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--panel-muted);
+    margin-bottom: 1rem;
+  }
+  .modal textarea {
+    width: 100%;
+    min-height: 300px;
+    background: #0f0e0c;
+    color: #a8d5b5;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 1rem;
+    border: 1px solid #333;
+    border-radius: 2px;
+    resize: vertical;
+    line-height: 1.6;
+    outline: none;
+  }
+  .modal-actions { display: flex; gap: 0.8rem; margin-top: 1rem; flex-wrap: wrap; }
+
+  /* ── ADDITIONAL STATUS FIELDS ── */
+  .status-extended {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #333;
+  }
+  @media (max-width: 600px) {
+    .status-extended { grid-template-columns: 1fr; }
+    .status-grid { grid-template-columns: 1fr 1fr; }
+    main { padding: 1rem; }
+    #status-panel { padding: 1rem; }
+    #week-banner { padding: 0.8rem 1rem; }
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--done);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    z-index: 2000;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── SCAFFOLD RESOURCES ── */
+  .scaffold-resources {
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+  .scaffold-resources .resources-label { margin-bottom: 0.5rem; }
+
+  hr.section-rule { border: none; border-top: 1px solid var(--line); margin: 1rem 0; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Saved</div>
+
+<!-- COPY TO CLAUDE MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2>Copy to Claude</h2>
+    <p>Your master prompt is auto-filled below. Select all → Copy → Paste into Claude.</p>
+    <textarea id="modal-prompt" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="copyPrompt()">Copy to Clipboard</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="container">
+    <h1>Winslow Goldsmith — 2 Year Builder</h1>
+    <p>Shillong, Meghalaya · Started June 2026 · Target ₹50k/month · One week at a time</p>
+  </div>
+</header>
+
+<!-- STATUS PANEL -->
+<div id="status-panel">
+  <div class="container">
+    <div class="status-grid">
+      <div class="stat-field">
+        <label>Niche / Focus Area</label>
+        <input type="text" id="s-niche" placeholder="not decided yet" oninput="saveStatus()">
+      </div>
+      <div class="stat-field">
+        <label>Revenue This Month (₹)</label>
+        <input type="number" id="s-revenue" placeholder="0" oninput="saveStatus()">
+      </div>
+      <div class="stat-field">
+        <label>Substack Subscribers</label>
+        <input type="number" id="s-subscribers" placeholder="0" oninput="saveStatus()">
+      </div>
+      <div class="stat-field">
+        <label>Social Followers</label>
+        <input type="number" id="s-followers" placeholder="0" oninput="saveStatus()">
+      </div>
+      <div class="stat-field">
+        <label>Interviews Completed</label>
+        <input type="number" id="s-interviews" placeholder="0" oninput="saveStatus()">
+      </div>
+      <div class="stat-field">
+        <label>Hours Worked This Week</label>
+        <input type="number" id="s-hours" placeholder="0" oninput="saveStatus()">
+      </div>
+    </div>
+
+    <div class="status-extended">
+      <div class="stat-field">
+        <label>Things Shipped This Quarter (one per line with links)</label>
+        <textarea id="s-shipped" placeholder="1. Post title — url&#10;2. Tool name — url" oninput="saveStatus()"></textarea>
+      </div>
+      <div class="stat-field">
+        <label>What I Need from Claude Today</label>
+        <textarea id="s-need" placeholder="Tell me what I should be doing right now." oninput="saveStatus()"></textarea>
+      </div>
+      <div class="stat-field">
+        <label>What Worked This Week and Why</label>
+        <textarea id="s-worked" placeholder="Be specific..." oninput="saveStatus()"></textarea>
+      </div>
+      <div class="stat-field">
+        <label>What Failed This Week and Why</label>
+        <textarea id="s-failed" placeholder="This is the most important field..." oninput="saveStatus()"></textarea>
+      </div>
+      <div class="stat-field">
+        <label>What Surprised You</label>
+        <textarea id="s-surprised" placeholder="Anything unexpected..." oninput="saveStatus()"></textarea>
+      </div>
+      <div class="stat-field">
+        <label>What I'm Confused or Stuck On</label>
+        <textarea id="s-confused" placeholder="List every open question..." oninput="saveStatus()"></textarea>
+      </div>
+      <div class="stat-field">
+        <label>Why I Did Not Do What I Committed To</label>
+        <textarea id="s-why-not" placeholder="Be honest — not excuses, real reasons..." oninput="saveStatus()"></textarea>
+      </div>
+    </div>
+
+    <div class="status-actions" style="margin-top:1.2rem;">
+      <button class="btn btn-primary" onclick="openModal()">⟐ Copy to Claude</button>
+      <button class="btn btn-secondary" onclick="exportData()">↓ Export Backup</button>
+      <button class="btn btn-secondary" onclick="importData()">↑ Import Backup</button>
+      <button class="btn btn-secondary" onclick="confirmReset()">⊗ Reset All Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- CURRENT WEEK BANNER -->
+<div id="week-banner">
+  <div>
+    <div id="banner-week-label">— Current Week —</div>
+    <strong id="banner-week-goal">Loading...</strong>
+  </div>
+  <div class="banner-progress">
+    <div id="banner-progress-text">0 of 7 days complete</div>
+    <div class="progress-bar"><div class="progress-fill" id="banner-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- MAIN CURRICULUM -->
+<main>
+<div class="container">
+
+<!-- YEAR 1 -->
+<div class="year-label">Year 1 — Months 1–12</div>
+
+<!-- Q1 -->
+<div class="quarter active open" id="q1">
+  <div class="quarter-header" onclick="toggleQuarter('q1')">
+    <span class="quarter-tag">Q1</span>
+    <span class="quarter-title">Thinking, Seeing, Writing</span>
+    <span class="quarter-meta">12 weeks · 2–3 hrs/day<br>Jun–Aug 2026</span>
+    <span class="quarter-toggle">▶</span>
+  </div>
+  <div class="quarter-body">
+    <div class="quarter-thesis">
+      <strong>Quarter Thesis</strong>
+      Most people fail because they pick the wrong problem, not because they lack skill. This quarter trains the rarest ability — seeing what is actually true about a market, a person, and a system — before touching any tool. You will do 30 customer interviews, write 10,000 words publicly, and select the niche you will work in for the next 12 months.
+    </div>
+    <div class="months" id="q1-months"></div>
+    <div class="quarter-checklist" id="q1-checklist">
+      <div class="checklist-title">End-of-Quarter Checklist — Q1</div>
+      <div id="q1-checks"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="quarter future" id="q2">
+  <div class="quarter-header" onclick="toggleQuarter('q2')">
+    <span class="quarter-tag">Q2</span>
+    <span class="quarter-title">Building & First Contact</span>
+    <span class="quarter-meta">12 weeks · 3–4 hrs/day<br>Sep–Nov 2026</span>
+    <span class="quarter-toggle">▶</span>
+  </div>
+  <div class="quarter-body">
+    <div class="quarter-thesis">
+      <strong>Quarter Thesis</strong>
+      You learn Python and AI tooling — but only in service of building one real thing for one real person. Learn the minimum viable technical skill to ship a working tool in your chosen niche. Simultaneously, try to charge money for the first time. The amount is irrelevant. The act is not.
+    </div>
+    <div class="scaffold-body">
+      Q2 unlocks after Q1 is complete. Content will be detailed at that point based on your niche and what you shipped in Q1.
+      <ul class="deliverables-list">
+        <li>One deployed tool solving a real problem in your niche</li>
+        <li>First 100 email subscribers or 200 social followers in niche</li>
+        <li>First charge attempt: ask someone to pay ₹99–999</li>
+        <li>3 cold outreach campaigns (10 messages each, track responses)</li>
+        <li>One AI-powered script automating a manual task</li>
+      </ul>
+      <div class="scaffold-resources">
+        <div class="resources-label">Key Resources</div>
+        <a class="resource-link" href="https://cs50.harvard.edu/python/" target="_blank">CS50P — Free Python</a>
+        <a class="resource-link" href="https://docs.anthropic.com" target="_blank">Anthropic API Docs</a>
+        <a class="resource-link" href="https://replit.com" target="_blank">Replit</a>
+        <a class="resource-link" href="https://railway.app" target="_blank">Railway Deploy</a>
+        <a class="resource-link" href="https://fullstackpython.com" target="_blank">Full Stack Python</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="quarter future" id="q3">
+  <div class="quarter-header" onclick="toggleQuarter('q3')">
+    <span class="quarter-tag">Q3</span>
+    <span class="quarter-title">Product & Real Users</span>
+    <span class="quarter-meta">12 weeks · 3–5 hrs/day<br>Dec 2026–Feb 2027</span>
+    <span class="quarter-toggle">▶</span>
+  </div>
+  <div class="quarter-body">
+    <div class="quarter-thesis">
+      <strong>Quarter Thesis</strong>
+      One real product. Ten weekly active users who did not know you before this year. No onboarding help from you. The goal is evidence of pull: someone using something you built without you prompting them.
+    </div>
+    <div class="scaffold-body">
+      Q3 unlocks after Q2 is complete.
+      <ul class="deliverables-list">
+        <li>One product with 10 weekly users (unprompted, non-family)</li>
+        <li>5 churn/retention interviews documented</li>
+        <li>One pricing experiment at two different price points</li>
+        <li>Usage dashboard tracking who uses what</li>
+        <li>First ₹5,000 in revenue (target)</li>
+        <li>Disappear Test: 2 weeks no outreach — does anyone use it anyway?</li>
+      </ul>
+      <div class="scaffold-resources">
+        <div class="resources-label">Key Resources</div>
+        <a class="resource-link" href="https://www.producttalk.org/2021/05/continuous-discovery-habits/" target="_blank">Continuous Discovery Habits</a>
+        <a class="resource-link" href="https://www.lennysnewsletter.com" target="_blank">Lenny's Newsletter</a>
+        <a class="resource-link" href="https://posthog.com" target="_blank">PostHog Analytics</a>
+        <a class="resource-link" href="https://www.ycombinator.com/library" target="_blank">YC Library</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="quarter future" id="q4">
+  <div class="quarter-header" onclick="toggleQuarter('q4')">
+    <span class="quarter-tag">Q4</span>
+    <span class="quarter-title">Revenue & First Systems</span>
+    <span class="quarter-meta">12 weeks · 4–5 hrs/day<br>Mar–May 2027</span>
+    <span class="quarter-toggle">▶</span>
+  </div>
+  <div class="quarter-body">
+    <div class="quarter-thesis">
+      <strong>Quarter Thesis</strong>
+      Year 1 ends with ₹10,000/month in documented revenue — freelance, product, service, or consulting. You learn sales, marketing, and copywriting by running real campaigns, making real offers, and closing real customers.
+    </div>
+    <div class="scaffold-body">
+      Q4 unlocks after Q3 is complete.
+      <ul class="deliverables-list">
+        <li>₹10,000/month revenue (any legal online source)</li>
+        <li>One landing page with conversion tracking</li>
+        <li>20 sales calls or conversations documented</li>
+        <li>One email sequence (5 emails minimum)</li>
+        <li>Documented customer acquisition channel</li>
+        <li>"Explain the Stack" 10-min video recorded</li>
+      </ul>
+      <div class="scaffold-resources">
+        <div class="resources-label">Key Resources</div>
+        <a class="resource-link" href="https://www.aprildunford.com/obviously-awesome" target="_blank">Obviously Awesome</a>
+        <a class="resource-link" href="https://copywritingcourse.com/blog/" target="_blank">Copywriting Course Blog</a>
+        <a class="resource-link" href="https://stripe.com/en-in/atlas/guides/selling" target="_blank">Sales for Founders</a>
+        <a class="resource-link" href="https://lemonsqueezy.com" target="_blank">Lemon Squeezy</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- YEAR 2 -->
+<div class="year-label">Year 2 — Months 13–24</div>
+
+<!-- Q5 -->
+<div class="quarter future" id="q5">
+  <div class="quarter-header" onclick="toggleQuarter('q5')">
+    <span class="quarter-tag">Q5</span>
+    <span class="quarter-title">Depth & Specialization</span>
+    <span class="quarter-meta">12 weeks · 4–5 hrs/day<br>Jun–Aug 2027</span>
+    <span class="quarter-toggle">▶</span>
+  </div>
+  <div class="quarter-body">
+    <div class="quarter-thesis">
+      <strong>Quarter Thesis</strong>
+      You have proven you can build and sell. Now go deeper in the one technical or domain area where you have traction. Depth means you could teach this subject to 20 strangers and answer their hard questions. Your work is recognizably different from generalists. You become harder to replace.
+    </div>
+    <div class="scaffold-body">
+      Q5 unlocks after Q4 is complete.
+      <ul class="deliverables-list">
+        <li>One definitive piece of content — a guide so good people share it unsolicited</li>
+        <li>Revenue at ₹20,000–30,000/month</li>
+        <li>One technical deep-dive project harder than anything in Year 1</li>
+        <li>Teach something publicly: workshop, webinar, or thread series</li>
+      </ul>
+      <div class="scaffold-resources">
+        <div class="resources-label">Key Resources</div>
+        <a class="resource-link" href="https://course.fast.ai" target="_blank">fast.ai</a>
+        <a class="resource-link" href="https://docs.langchain.com" target="_blank">LangChain Docs</a>
+        <a class="resource-link" href="https://nextjs.org/learn" target="_blank">Next.js Learn</a>
+        <a class="resource-link" href="https://docs.n8n.io" target="_blank">n8n Docs</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q6 -->
+<div class="quarter future" id="q6">
+  <div class="quarter-header" onclick="toggleQuarter('q6')">
+    <span class="quarter-tag">Q6</span>
+    <span class="quarter-title">Systems & Operations</span>
+    <span class="quarter-meta">12 weeks · 3–4 hrs/day<br>Sep–Nov 2027</span>
+    <span class="quarter-toggle">▶</span>
+  </div>
+  <div class="quarter-body">
+    <div class="quarter-thesis">
+      <strong>Quarter Thesis</strong>
+      Everything earning money must now be documented, automated, or delegated to run reliably without your daily involvement. The test: can you disappear for 2 weeks and your income not drop?
+    </div>
+    <div class="scaffold-body">
+      Q6 unlocks after Q5 is complete.
+      <ul class="deliverables-list">
+        <li>Full business SOP document — every repeating task documented</li>
+        <li>Automation of 3+ recurring tasks</li>
+        <li>First hire or contractor taking ≥5 hours/week of your work</li>
+        <li>Revenue at ₹35,000+/month</li>
+        <li>Financial dashboard updated weekly for 12 weeks</li>
+        <li>2-Week Disappear Test completed and documented</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Q7 -->
+<div class="quarter future" id="q7">
+  <div class="quarter-header" onclick="toggleQuarter('q7')">
+    <span class="quarter-tag">Q7</span>
+    <span class="quarter-title">Scale & Distribution</span>
+    <span class="quarter-meta">12 weeks · 3–4 hrs/day<br>Dec 2027–Feb 2028</span>
+    <span class="quarter-toggle">▶</span>
+  </div>
+  <div class="quarter-body">
+    <div class="quarter-thesis">
+      <strong>Quarter Thesis</strong>
+      You have a working business. Now add a second distribution engine — a new channel that compounds independently. Not pivoting. Adding leverage on top of something already working.
+    </div>
+    <div class="scaffold-body">
+      Q7 unlocks after Q6 is complete.
+      <ul class="deliverables-list">
+        <li>One new distribution channel live (not the primary one)</li>
+        <li>First inbound leads from channel other than outreach</li>
+        <li>Revenue at ₹45,000+/month</li>
+        <li>Referral program launched</li>
+        <li>Content asset driving ≥100 visits/month organically</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Q8 -->
+<div class="quarter future" id="q8">
+  <div class="quarter-header" onclick="toggleQuarter('q8')">
+    <span class="quarter-tag">Q8</span>
+    <span class="quarter-title">The Real Business</span>
+    <span class="quarter-meta">12 weeks · 2–3 hrs/day<br>Mar–May 2028</span>
+    <span class="quarter-toggle">▶</span>
+  </div>
+  <div class="quarter-body">
+    <div class="quarter-thesis">
+      <strong>Quarter Thesis</strong>
+      This is not a learning quarter. This is an execution quarter. ₹50,000/month in recurring, documented, sustainable revenue — with a clear path to maintaining it at 1 hour per day or less.
+    </div>
+    <div class="scaffold-body">
+      Q8 unlocks after Q7 is complete.
+      <ul class="deliverables-list">
+        <li>₹50,000/month revenue for 2 consecutive months</li>
+        <li>Maintenance audit — how many hours/week does this take?</li>
+        <li>Full business documentation ready to hand to someone</li>
+        <li>Next-phase plan written</li>
+        <li>2,000-word public case study of the full 2-year journey</li>
+        <li>104 Sunday logs exist — one per week, two full years</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+</main>
+
+<script>
+// ══════════════════════════════════════════════
+// Q1 CURRICULUM DATA
+// ══════════════════════════════════════════════
+const Q1_DATA = {
+  months: [
+    {
+      id: "q1m1",
+      title: "Month 1 — See Before You Build",
+      summary: "Foundation month. Mental models, first interviews, first public writing. No building allowed yet.",
+      weeks: [
+        {
+          id: "q1m1w1",
+          title: "Week 1",
+          goal: "Set up your tools, read your first mental model essays, write your first public post.",
+          locked: false,
+          days: [
+            {
+              id:"q1m1w1d1", label:"Mon", type:"study", title:"Mental Models — First Principles & Inversion",
+              time:"2–3 hrs",
+              instruction:"Read Paul Graham's 'How to Think' and Farnam Street's guide on First Principles Thinking and Inversion. As you read, write down 3 examples of first-principles thinking you can apply to a problem you already know. Do not just consume — write the examples in your evidence field below.",
+              resources:[
+                {name:"Paul Graham — How to Think", url:"https://paulgraham.com/think.html"},
+                {name:"FS — First Principles", url:"https://fs.blog/first-principles/"},
+                {name:"FS — Inversion", url:"https://fs.blog/inversion/"}
+              ]
+            },
+            {
+              id:"q1m1w1d2", label:"Tue", type:"study", title:"Systems Thinking — Stocks, Flows, Feedback Loops",
+              time:"2 hrs",
+              instruction:"Watch the Thinking in Systems introduction video by Daniel Kim. Then read the Farnam Street summary of Donella Meadows' work. Draw a simple stock-and-flow diagram of any system you interact with daily (your morning routine, a local market, social media). Photograph or describe it in the evidence field.",
+              resources:[
+                {name:"FS — Systems Thinking", url:"https://fs.blog/systems-thinking/"},
+                {name:"YouTube — Intro to Systems Thinking", url:"https://www.youtube.com/watch?v=0xbjYAMbpLs"},
+                {name:"Donella Meadows — Leverage Points", url:"https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/"}
+              ]
+            },
+            {
+              id:"q1m1w1d3", label:"Wed", type:"write", title:"First Essay Draft — 'What I Notice'",
+              time:"2 hrs",
+              instruction:"Write 400–600 words on something you notice that most people don't. This is not about quality. It is about shipping public writing for the first time. The Feynman technique: explain it as if to a 12-year-old. Open your Substack (https://substack.com) and write the draft. Do not publish yet — that's Friday.",
+              resources:[
+                {name:"Substack — Start Here", url:"https://substack.com/"},
+                {name:"Paul Graham — Write Simply", url:"https://paulgraham.com/simply.html"},
+                {name:"YouTube — Feynman Technique", url:"https://www.youtube.com/watch?v=_f-qkGJBPts"}
+              ]
+            },
+            {
+              id:"q1m1w1d4", label:"Thu", type:"study", title:"Incentive Mapping — Who Benefits From What",
+              time:"2 hrs",
+              instruction:"Read Charlie Munger's speech 'The Psychology of Human Misjudgement' (free online). Pick any industry you're curious about and map: who are the players, what do they earn money from, what incentivises each of them to behave the way they do? Write this map in your evidence field. This skill is core to finding real customer pain.",
+              resources:[
+                {name:"Munger — Psychology of Misjudgement", url:"https://fs.blog/great-talks/psychology-human-misjudgment/"},
+                {name:"FS — Incentives", url:"https://fs.blog/incentives/"},
+                {name:"YouTube — How Incentives Shape Behaviour", url:"https://www.youtube.com/watch?v=XD6N8bsjOEE"}
+              ]
+            },
+            {
+              id:"q1m1w1d5", label:"Fri", type:"ship", title:"Publish Essay 1 — Ship Before You Feel Ready",
+              time:"1–2 hrs",
+              instruction:"Edit your Wednesday draft. Cut 20% of the words. The rule: if a sentence does not add meaning, delete it. Then publish it on Substack. Paste the live URL in the evidence field below. That URL is your first piece of evidence. Without it, Week 1 is incomplete.",
+              resources:[
+                {name:"Substack — Publish", url:"https://substack.com/"},
+                {name:"Paul Graham — Editing Advice", url:"https://paulgraham.com/useful.html"}
+              ]
+            },
+            {
+              id:"q1m1w1d6", label:"Sat", type:"study", title:"Read 5 Indie Hacker Interviews",
+              time:"2 hrs",
+              instruction:"Go to Indie Hackers interviews section. Read 5 interviews from founders who built in niches you find remotely interesting. For each one, note: (1) what problem they solved, (2) how they found their first customer, (3) what surprised them. Paste your notes in the evidence field. This is market research disguised as reading.",
+              resources:[
+                {name:"Indie Hackers — Interviews", url:"https://www.indiehackers.com/interviews"},
+                {name:"Indie Hackers — Products", url:"https://www.indiehackers.com/products"}
+              ]
+            },
+            {
+              id:"q1m1w1d7", label:"Sun", type:"log", title:"Sunday Log #1",
+              time:"30 min",
+              instruction:"Write your first Sunday log. Three mandatory fields: (1) What shipped this week — paste the URL. (2) One number — subscribers, views, anything real. (3) One decision you made this week and why. This log must be published on Substack. Paste the URL in the evidence field.",
+              resources:[
+                {name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}
+              ],
+              isSunday: true
+            }
+          ]
+        },
+        {
+          id:"q1m1w2",
+          title:"Week 2",
+          goal:"Start customer interviews. Learn the Mom Test. Write Essay 2.",
+          locked: true,
+          days: [
+            {
+              id:"q1m1w2d1", label:"Mon", type:"study", title:"The Mom Test — How to Interview Customers",
+              time:"2 hrs",
+              instruction:"Read the free summary of The Mom Test by Rob Fitzpatrick (the book is also worth buying at ~₹600). Core lesson: don't ask people if they like your idea. Ask about their life, their problems, what they currently pay to solve things. Write 5 interview questions using Mom Test principles in your evidence field.",
+              resources:[
+                {name:"Mom Test — Free Summary", url:"https://www.slideshare.net/slideshow/the-mom-test-summary/233234785"},
+                {name:"Mom Test — Book Site", url:"https://www.momtestbook.com/"},
+                {name:"YouTube — Rob Fitzpatrick Interview Tips", url:"https://www.youtube.com/watch?v=Th8JoIan4dg"}
+              ]
+            },
+            {
+              id:"q1m1w2d2", label:"Tue", type:"interview", title:"Interview #1 — Find Someone, Talk to Them",
+              time:"1–2 hrs",
+              instruction:"Identify one person who works in any domain you're curious about. Message them today. The message is simple: 'I'm researching how people in [their field] work. 20 minutes? I'm not selling anything.' If they say yes this week, do the interview. If not, send 3 more messages to different people. Paste your outreach messages and any replies in the evidence field.",
+              resources:[
+                {name:"Cold Outreach Templates", url:"https://www.indiehackers.com/post/how-to-get-customer-interviews-without-a-warm-intro-abc123"},
+                {name:"Mom Test Questions Guide", url:"https://www.momtestbook.com/"}
+              ]
+            },
+            {
+              id:"q1m1w2d3", label:"Wed", type:"write", title:"Essay 2 Draft — What You're Noticing in a Market",
+              time:"2 hrs",
+              instruction:"Write Essay 2 (400–600 words). This time, pick something you observed about how a specific type of person does their work or solves a problem. Make it specific — not 'people struggle with productivity' but 'I noticed that [specific type of person] spends [specific time] on [specific thing] manually.' Draft in Substack. Do not publish yet.",
+              resources:[
+                {name:"MarginalRevolution — Economic Patterns", url:"https://marginalrevolution.com"},
+                {name:"Paul Graham — Startups = Growth", url:"https://paulgraham.com/growth.html"}
+              ]
+            },
+            {
+              id:"q1m1w2d4", label:"Thu", type:"study", title:"Market & Economic Literacy — Supply, Demand, Willingness to Pay",
+              time:"2 hrs",
+              instruction:"Watch MRU Economics 'Supply and Demand' playlist (free, 10–15 min videos). Then read the MarginalRevolution post on willingness to pay. Key question to answer in your evidence field: For one market you're curious about — who pays, how much, and what would make them pay more or less?",
+              resources:[
+                {name:"MRU — Supply & Demand", url:"https://mru.org/principles-economics-supply-demand-and-equilibrium"},
+                {name:"MarginalRevolution", url:"https://marginalrevolution.com"},
+                {name:"YouTube — Willingness to Pay", url:"https://www.youtube.com/watch?v=xnMp8VFf-u0"}
+              ]
+            },
+            {
+              id:"q1m1w2d5", label:"Fri", type:"ship", title:"Publish Essay 2",
+              time:"1 hr",
+              instruction:"Edit, cut 20%, publish. Paste the URL in evidence. Then share it in one place — Twitter/X, LinkedIn, WhatsApp group — anywhere with real humans. Note the reaction (or lack of it) in the evidence field.",
+              resources:[
+                {name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}
+              ]
+            },
+            {
+              id:"q1m1w2d6", label:"Sat", type:"interview", title:"Interview #1 (If Not Done) or Interview #2",
+              time:"1–2 hrs",
+              instruction:"Conduct your first or second customer interview. Use Mom Test principles. Do not pitch anything. Do not ask 'would you use this?' Ask: 'Walk me through the last time you had to deal with [problem area].' Take word-for-word notes. Paste exact quotes in the evidence field — not your interpretation of what they said.",
+              resources:[
+                {name:"Mom Test — Key Questions", url:"https://www.momtestbook.com/"},
+                {name:"YouTube — How to Run Customer Interviews", url:"https://www.youtube.com/watch?v=MT4Ig2uqjTc"}
+              ]
+            },
+            {
+              id:"q1m1w2d7", label:"Sun", type:"log", title:"Sunday Log #2",
+              time:"30 min",
+              instruction:"Sunday log: (1) What shipped — URL. (2) One number. (3) One decision. Publish on Substack. Also note: who did you interview this week and what was the most surprising thing they said?",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}],
+              isSunday: true
+            }
+          ]
+        },
+        {
+          id:"q1m1w3",
+          title:"Week 3",
+          goal:"3 interviews done, Essay 3 published. Start building your competitor map.",
+          locked: true,
+          days: [
+            {
+              id:"q1m1w3d1", label:"Mon", type:"interview", title:"Interviews #3 and #4 — Momentum",
+              time:"2–3 hrs",
+              instruction:"Do two interviews this week if possible. Today: reach out to 5 more people, conduct at least one interview. The goal by end of Week 3 is 4–5 total interviews. Remember: exact words only in your notes. 'It takes me about 3 hours every Monday to reconcile the spreadsheets' is evidence. 'They said it was time-consuming' is not.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"},{name:"Farnam Street — Better Questions", url:"https://fs.blog/the-art-of-asking-better-questions/"}]
+            },
+            {
+              id:"q1m1w3d2", label:"Tue", type:"study", title:"Competition Dynamics — Moats vs Commodities",
+              time:"2 hrs",
+              instruction:"Read: (1) Warren Buffett's explanation of economic moats (Farnam Street). (2) Hamilton Helmer's 7 Powers summary. Then pick 3 businesses in your area of interest. What is each one's moat? What would make them vulnerable? Write your analysis in the evidence field.",
+              resources:[
+                {name:"FS — Economic Moats", url:"https://fs.blog/economic-moats/"},
+                {name:"7 Powers Summary", url:"https://www.youtube.com/watch?v=n_pDxXXrME4"},
+                {name:"Hamilton Helmer Interview", url:"https://www.youtube.com/watch?v=iMOnK6i7hbs"}
+              ]
+            },
+            {
+              id:"q1m1w3d3", label:"Wed", type:"write", title:"Essay 3 Draft — Argue One Side Then the Other",
+              time:"2 hrs",
+              instruction:"Pick a belief you hold about a market, a technology, or a type of person. Write 300 words defending it. Then write 300 words arguing the exact opposite with full conviction. This is the 'strong opinions loosely held' exercise. The goal is to expose your own blind spots. Draft in Substack.",
+              resources:[
+                {name:"Paul Graham — Keeping Your Identity Small", url:"https://paulgraham.com/identity.html"},
+                {name:"FS — Strong Opinions Loosely Held", url:"https://fs.blog/strong-opinions-loosely-held/"}
+              ]
+            },
+            {
+              id:"q1m1w3d4", label:"Thu", type:"build", title:"Competitor Map — Start Building It",
+              time:"2 hrs",
+              instruction:"Open a Google Sheet or Notion page. Find 5–10 businesses operating in any niche you're considering. For each one, record: (1) Name and URL, (2) What they sell, (3) Price (if visible), (4) Revenue estimate (check Indie Hackers, Crunchbase, or ProductHunt), (5) How they acquire customers. This is intelligence work, not busywork.",
+              resources:[
+                {name:"ProductHunt", url:"https://www.producthunt.com"},
+                {name:"Indie Hackers — Products", url:"https://www.indiehackers.com/products"},
+                {name:"Crunchbase (free tier)", url:"https://www.crunchbase.com"}
+              ]
+            },
+            {
+              id:"q1m1w3d5", label:"Fri", type:"ship", title:"Publish Essay 3",
+              time:"1 hr",
+              instruction:"Edit, cut 20%, publish. Paste the URL. Share it somewhere. One new thing to try: reply to someone else's Substack with a genuine comment and link to your essay where relevant.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}]
+            },
+            {
+              id:"q1m1w3d6", label:"Sat", type:"interview", title:"Interview #4 or #5",
+              time:"1–2 hrs",
+              instruction:"Conduct another interview. By now you should be getting more comfortable with silence, with following threads, with not pitching. After the interview: what is the pattern across all interviews so far? Are any themes repeating? Write 3 sentences about patterns in your evidence field.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"}]
+            },
+            {
+              id:"q1m1w3d7", label:"Sun", type:"log", title:"Sunday Log #3",
+              time:"30 min",
+              instruction:"Sunday log: (1) Shipped — URL. (2) One number. (3) One decision. Publish on Substack. Also: how many interviews completed to date? What is the most repeated pain point you've heard?",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}],
+              isSunday: true
+            }
+          ]
+        },
+        {
+          id:"q1m1w4",
+          title:"Week 4",
+          goal:"Essay 4 published. 8 interviews done. First month reflection.",
+          locked: true,
+          days: [
+            {
+              id:"q1m1w4d1", label:"Mon", type:"interview", title:"Interviews #5 and #6 — Push Through Awkward",
+              time:"2–3 hrs",
+              instruction:"Two interviews this week. Today: confirm at least one, send outreach for another. The awkwardness of asking for interviews fades around interview 6–8. Push through it. Focus on asking: 'What have you tried to solve this before?' — that question reveals whether a problem is painful enough to pay for a solution.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"},{name:"YC — How to Talk to Users", url:"https://www.ycombinator.com/library/6g-how-to-talk-to-users"}]
+            },
+            {
+              id:"q1m1w4d2", label:"Tue", type:"study", title:"Writing as Thinking — Editing & Precision",
+              time:"2 hrs",
+              instruction:"Watch the 'On Writing Well' talk by William Zinsser (YouTube). Then take your Essay 1 or 2 (already published) and rewrite the first 200 words from scratch without looking at the original. Compare. What changed? Write your observations in the evidence field.",
+              resources:[
+                {name:"YouTube — On Writing Well", url:"https://www.youtube.com/watch?v=KmfSTqzBzwE"},
+                {name:"Paul Graham — Writing Advice", url:"https://paulgraham.com/writing44.html"}
+              ]
+            },
+            {
+              id:"q1m1w4d3", label:"Wed", type:"write", title:"Essay 4 Draft — Explain One Concept You Learned This Month",
+              time:"2 hrs",
+              instruction:"Pick one mental model, economic concept, or market insight from Month 1. Write 500 words explaining it as if to someone who has never heard of it. The test: can a non-expert understand it and find it useful? Feynman technique applied. Draft on Substack.",
+              resources:[{name:"Paul Graham — Simply", url:"https://paulgraham.com/simply.html"},{name:"FS — Feynman", url:"https://fs.blog/feynman-technique/"}]
+            },
+            {
+              id:"q1m1w4d4", label:"Thu", type:"interview", title:"Interview #7",
+              time:"1–2 hrs",
+              instruction:"Conduct interview #7. After this one, write a 'pattern document': what problems have come up in 3 or more interviews? What exact phrases did multiple people use? Patterns that repeat across strangers are signal. Paste the pattern document in your evidence field.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"},{name:"YouTube — Finding Patterns in User Research", url:"https://www.youtube.com/watch?v=Qq3OiHQ-HCU"}]
+            },
+            {
+              id:"q1m1w4d5", label:"Fri", type:"ship", title:"Publish Essay 4 + Update Competitor Map",
+              time:"2 hrs",
+              instruction:"Publish Essay 4 (paste URL). Then add 3 more businesses to your competitor map. You should have 8–10 businesses mapped now. For each new one: find one thing they do well and one gap you notice.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"},{name:"ProductHunt", url:"https://www.producthunt.com"}]
+            },
+            {
+              id:"q1m1w4d6", label:"Sat", type:"rest", title:"Rest Day — Read One Thing for Pleasure",
+              time:"Free",
+              instruction:"Genuine rest. No curriculum. Read something you enjoy. Your brain needs to consolidate a month of new information. This is not optional — rest is part of the system. One permitted activity: re-read your 4 published essays and note what you've gotten better at.",
+              resources:[]
+            },
+            {
+              id:"q1m1w4d7", label:"Sun", type:"log", title:"Sunday Log #4 — Month 1 Reflection",
+              time:"45 min",
+              instruction:"This is the Month 1 log. In addition to the standard 3 fields: write one honest paragraph on what Month 1 actually was like — what you did, what you avoided, what surprised you. Be specific. Publish on Substack. This is also a checkpoint: have you published 4 essays and done 7+ interviews? If not — what happened?",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}],
+              isSunday: true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id:"q1m2",
+      title:"Month 2 — Go Deeper, Start Choosing",
+      summary:"Weeks 5–8. More interviews, start drafting niche selection, write stronger essays.",
+      weeks: [
+        {
+          id:"q1m2w5", title:"Week 5",
+          goal:"12 interviews done. Essay 5 published. Niche shortlist to 2–3 options.",
+          locked: true,
+          days: [
+            {
+              id:"q1m2w5d1", label:"Mon", type:"interview", title:"Interviews #8, 9 — Broaden the Domain",
+              time:"2–3 hrs",
+              instruction:"Interview 2 people in a slightly different sub-domain than your previous interviews. You are stress-testing your assumptions. If you've been interviewing freelancers, interview a small business owner. If you've been in tech, talk to someone in retail. Note what transfers and what doesn't. Paste notes with exact quotes.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"},{name:"YC — User Research", url:"https://www.ycombinator.com/library/6g-how-to-talk-to-users"}]
+            },
+            {
+              id:"q1m2w5d2", label:"Tue", type:"study", title:"Indian vs Global SaaS — Market Differences",
+              time:"2 hrs",
+              instruction:"Read: (1) SaaSBoomi's annual report on Indian SaaS (free PDF online). (2) Siddharth Rao's writing on building for India. (3) iSPIRT blog on Indian software markets. Key question: What does someone in India pay for software vs. what someone in the US pays? Why? What does that mean for your pricing?",
+              resources:[
+                {name:"SaaSBoomi Annual Report", url:"https://saasboomi.com/resources/"},
+                {name:"iSPIRT Blog", url:"https://pn.ispirt.in/"},
+                {name:"Your Substack — India context", url:"https://marginalrevolution.com"}
+              ]
+            },
+            {
+              id:"q1m2w5d3", label:"Wed", type:"write", title:"Essay 5 Draft — Interview Synthesis",
+              time:"2 hrs",
+              instruction:"Write 500–700 words synthesising what you've learned from 8–10 interviews. Not 'people struggle with X.' Specific: 'Three of the eight people I interviewed described the same 3-hour weekly task they do manually because no tool fits their workflow.' Real specifics only. Draft on Substack.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"},{name:"Paul Graham — Specificity", url:"https://paulgraham.com/writing44.html"}]
+            },
+            {
+              id:"q1m2w5d4", label:"Thu", type:"study", title:"Unit Economics — Intuition First",
+              time:"2 hrs",
+              instruction:"Watch: 'Unit Economics Explained' on YouTube (a16z or YC version). Read: David Sacks on SaaS metrics. No formulas yet — just intuition. For each business in your competitor map: estimate their approximate revenue per customer and their cost to acquire a customer. Write rough estimates with your reasoning.",
+              resources:[
+                {name:"a16z — SaaS Metrics", url:"https://a16z.com/2015/08/21/16-metrics/"},
+                {name:"YouTube — Unit Economics", url:"https://www.youtube.com/watch?v=VZ2cYXXHT3Q"},
+                {name:"YC — SaaS Metrics", url:"https://www.ycombinator.com/library/6u-saas-metrics"}
+              ]
+            },
+            {
+              id:"q1m2w5d5", label:"Fri", type:"ship", title:"Publish Essay 5 + Draft Niche Shortlist",
+              time:"2 hrs",
+              instruction:"Publish Essay 5 (paste URL). Then write a private document: 2–3 niches you're considering. For each: (1) Who is the customer, (2) What problem they have, (3) What they currently pay or do about it, (4) One business already operating here and how it's doing. Paste this document in the evidence field.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}]
+            },
+            {
+              id:"q1m2w5d6", label:"Sat", type:"interview", title:"Interview #10 — Milestone",
+              time:"1–2 hrs",
+              instruction:"Interview #10. You're one-third of the way to 30. At this point, you should be able to say in one sentence: 'The most common painful problem I've heard is ___.' If you can't say that yet — you either haven't listened carefully enough or haven't talked to the right people. Be honest in your evidence field.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"}]
+            },
+            {
+              id:"q1m2w5d7", label:"Sun", type:"log", title:"Sunday Log #5",
+              time:"30 min",
+              instruction:"Standard log: shipped URL, one number, one decision. Publish on Substack. Additionally: does your niche shortlist feel right? What would change it?",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}],
+              isSunday: true
+            }
+          ]
+        },
+        {
+          id:"q1m2w6", title:"Week 6",
+          goal:"Non-negotiable checkpoint: 4 essays published, 10+ interviews done. Pick niche direction.",
+          locked: true,
+          days: [
+            {
+              id:"q1m2w6d1", label:"Mon", type:"study", title:"Base Rates and Probability — Think Like an Actuary",
+              time:"2 hrs",
+              instruction:"Read: Farnam Street on base rates and the outside view. Then: pick a goal you have (for example, 'build a ₹10k/month business in 12 months'). What is the base rate for that? What percentage of people who try this achieve it? Knowing the base rate doesn't mean giving up — it means not being blindsided. Write your analysis.",
+              resources:[
+                {name:"FS — Base Rates", url:"https://fs.blog/base-rates/"},
+                {name:"FS — Outside View", url:"https://fs.blog/inside-view/"},
+                {name:"Superforecasting Summary", url:"https://www.youtube.com/watch?v=e6Q7Ez3PkOw"}
+              ]
+            },
+            {
+              id:"q1m2w6d2", label:"Tue", type:"interview", title:"Interviews #11 and #12",
+              time:"2–3 hrs",
+              instruction:"Two interviews. You've now talked to 12 people. The Q1 non-negotiable requires 10 interviews by end of Week 6. You're there. Now push for depth: ask each person 'What have you tried to solve this? How much did that cost? Did it work?' These three questions reveal willingness to pay.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"},{name:"YC Library — Talking to Users", url:"https://www.ycombinator.com/library/6g-how-to-talk-to-users"}]
+            },
+            {
+              id:"q1m2w6d3", label:"Wed", type:"write", title:"Essay 6 Draft — Argue Against Your Own Niche Choice",
+              time:"2 hrs",
+              instruction:"Take your top niche candidate. Write 500 words arguing why you should NOT pick it. What are the risks, the incumbents, the reasons it might fail? This is inversion applied to your own decision. If you can argue powerfully against it and still choose it, the choice is real. Draft on Substack.",
+              resources:[{name:"FS — Inversion", url:"https://fs.blog/inversion/"},{name:"Paul Graham — How to Get Startup Ideas", url:"https://paulgraham.com/startupideas.html"}]
+            },
+            {
+              id:"q1m2w6d4", label:"Thu", type:"build", title:"Niche Selection Document — First Draft",
+              time:"2 hrs",
+              instruction:"Write your Niche Selection Document (500 words min). Fields: (1) The niche I'm choosing, (2) The specific customer type, (3) The problem they have in their own words (quote from interviews), (4) What they currently pay or do about it, (5) Why I think I can build something here, (6) The strongest argument against this choice, (7) My counter-argument. Save this document — it's Q1 evidence.",
+              resources:[{name:"Paul Graham — Ideas", url:"https://paulgraham.com/startupideas.html"},{name:"Indie Hackers — Niche Selection", url:"https://www.indiehackers.com/"}]
+            },
+            {
+              id:"q1m2w6d5", label:"Fri", type:"ship", title:"Publish Essay 6 — Checkpoint Day",
+              time:"2 hrs",
+              instruction:"Publish Essay 6. This is the Week 6 non-negotiable checkpoint. Verify: (1) Do you have 4+ published essays with live URLs? (2) Do you have 10+ interview notes with exact quotes? If either answer is no — stop, do not proceed to Week 7, and do these first. Paste URLs and honest status in evidence field.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}]
+            },
+            {
+              id:"q1m2w6d6", label:"Sat", type:"interview", title:"Interview #13",
+              time:"1–2 hrs",
+              instruction:"Continue interviews. Specifically target someone who would be your ideal customer in your chosen niche. Does talking to them feel different? More specific? More energised? Note the difference.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"}]
+            },
+            {
+              id:"q1m2w6d7", label:"Sun", type:"log", title:"Sunday Log #6 — Checkpoint Log",
+              time:"45 min",
+              instruction:"Checkpoint Sunday log. In addition to standard fields: (1) Did you hit the Week 6 non-negotiable? (2) What is your current niche direction? (3) What would make you change it? Publish on Substack.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}],
+              isSunday: true
+            }
+          ]
+        },
+        {
+          id:"q1m2w7", title:"Week 7",
+          goal:"Niche decided. 15 interviews done. Essay 7 published. Competitor map complete.",
+          locked: true,
+          days: [
+            {
+              id:"q1m2w7d1", label:"Mon", type:"interview", title:"Interviews #14 and #15 — Inside the Chosen Niche",
+              time:"2–3 hrs",
+              instruction:"From this week forward, all interviews are in your chosen niche. You are now doing targeted research, not broad exploration. Two interviews today — both with people matching your ideal customer profile. Ask specifically about their workflow, their tools, and what they would pay to remove one specific headache.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"}]
+            },
+            {
+              id:"q1m2w7d2", label:"Tue", type:"build", title:"Competitor Map — Final Version",
+              time:"2 hrs",
+              instruction:"Complete your competitor map. 10 businesses minimum. For each: Name, URL, Pricing, Revenue estimate, Acquisition channel, One strength, One weakness. Export this as a PDF or share the document URL. This is Q1 deliverable evidence.",
+              resources:[{name:"Crunchbase", url:"https://www.crunchbase.com"},{name:"ProductHunt", url:"https://www.producthunt.com"},{name:"SimilarWeb (free)", url:"https://www.similarweb.com"}]
+            },
+            {
+              id:"q1m2w7d3", label:"Wed", type:"write", title:"Essay 7 Draft — Teach One Thing You Now Know",
+              time:"2 hrs",
+              instruction:"Write an essay that teaches something useful to your target customer. If your niche is freelancers, write for freelancers. If it's small business owners, write for them. This is the first time your writing serves your niche directly. Draft on Substack.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}]
+            },
+            {
+              id:"q1m2w7d4", label:"Thu", type:"study", title:"Reading — 10 More Indie Hacker Interviews in Your Niche",
+              time:"2 hrs",
+              instruction:"Go to Indie Hackers. Filter by revenue or category closest to your niche. Read 10 interviews. For each: how did they find their first customer? What was the first thing they charged for? What would they do differently? Write a 3-bullet summary for each in your evidence field.",
+              resources:[{name:"Indie Hackers", url:"https://www.indiehackers.com/interviews"},{name:"Indie Hackers — Products", url:"https://www.indiehackers.com/products"}]
+            },
+            {
+              id:"q1m2w7d5", label:"Fri", type:"ship", title:"Publish Essay 7",
+              time:"1 hr",
+              instruction:"Publish. Share it specifically with one person in your niche. Ask for one sentence of feedback. Paste their exact words in the evidence field.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}]
+            },
+            {
+              id:"q1m2w7d6", label:"Sat", type:"interview", title:"Interview #16",
+              time:"1–2 hrs",
+              instruction:"Interview #16. This time, at the end of the interview, ask: 'Is there anyone else you know who deals with this problem? Could you introduce me?' This is how you get warm referrals to future interviews.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"}]
+            },
+            {
+              id:"q1m2w7d7", label:"Sun", type:"log", title:"Sunday Log #7",
+              time:"30 min",
+              instruction:"Standard log. Additionally: write your niche decision in one sentence. 'I am building for [customer type] who struggle with [specific problem].' If you can't write that sentence clearly, the niche decision is not made yet.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}],
+              isSunday: true
+            }
+          ]
+        },
+        {
+          id:"q1m2w8", title:"Week 8",
+          goal:"Essay 8 published. 20 interviews done. Niche decision locked.",
+          locked: true,
+          days: [
+            {
+              id:"q1m2w8d1", label:"Mon", type:"interview", title:"Interviews #17 and #18",
+              time:"2–3 hrs",
+              instruction:"20 interviews is the Month 2 milestone. Push hard this week. Today: conduct 2 interviews if possible. Focus entirely on your chosen niche. At this point, you should be able to predict what people will say before they say it — that's a sign you understand the market.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"}]
+            },
+            {
+              id:"q1m2w8d2", label:"Tue", type:"study", title:"The 1000 True Fans Model — Applied to Your Niche",
+              time:"2 hrs",
+              instruction:"Read Kevin Kelly's '1000 True Fans' essay (original). Then: how many true fans (people who pay you regularly) would you need at what price point to reach ₹50k/month? Work backwards from ₹50k. What does ₹500/month × 100 customers look like? ₹5000/month × 10 customers? Which model fits your niche?",
+              resources:[
+                {name:"1000 True Fans — Kevin Kelly", url:"https://kk.org/thetechnium/1000-true-fans/"},
+                {name:"YouTube — 1000 True Fans Explained", url:"https://www.youtube.com/watch?v=XdWL0fFzgk0"}
+              ]
+            },
+            {
+              id:"q1m2w8d3", label:"Wed", type:"write", title:"Essay 8 Draft — Your Niche Thesis",
+              time:"2 hrs",
+              instruction:"Write 600–800 words making the case for your chosen niche. Use real data from your interviews. Quote people directly (anonymise if needed). Argue: here's the problem, here's who has it, here's why it's worth solving, here's what I'm going to do about it. This is the most important essay yet.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}]
+            },
+            {
+              id:"q1m2w8d4", label:"Thu", type:"interview", title:"Interviews #19 and #20 — Milestone",
+              time:"2–3 hrs",
+              instruction:"20 interviews. Milestone reached. Write a one-page synthesis document after these interviews: What is the single biggest, most repeated problem? What exact words do people use to describe it? What have they tried? What would they pay? This document is your Q1 primary evidence. Paste it in the evidence field.",
+              resources:[{name:"Mom Test", url:"https://www.momtestbook.com/"}]
+            },
+            {
+              id:"q1m2w8d5", label:"Fri", type:"ship", title:"Publish Essay 8",
+              time:"1 hr",
+              instruction:"Publish Essay 8. This is your most evidence-based essay yet. Share it specifically with 3 people in your niche. Ask them: 'Does this reflect your experience?' Paste their responses word for word.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}]
+            },
+            {
+              id:"q1m2w8d6", label:"Sat", type:"study", title:"Farnam Street — Great Mental Models Vol 1",
+              time:"2 hrs",
+              instruction:"Read Farnam Street's 'Great Mental Models Vol 1' (free summaries on their site, or the book). Pick 3 mental models not covered in Week 1. Apply each one to your chosen niche. How does each model change what you see about the market?",
+              resources:[{name:"FS — Mental Models", url:"https://fs.blog/mental-models/"},{name:"FS — Great Mental Models", url:"https://fs.blog/tgmm/"}]
+            },
+            {
+              id:"q1m2w8d7", label:"Sun", type:"log", title:"Sunday Log #8 — Month 2 Reflection",
+              time:"45 min",
+              instruction:"Month 2 reflection log. Standard fields plus: (1) Is your niche decided? Write it in one sentence. (2) 20 interviews — what pattern surprised you most? (3) What is the one thing you now know that you didn't two months ago? Publish on Substack.",
+              resources:[{name:"Your Substack", url:"https://open.substack.com/pub/winslowgoldsmith"}],
+              isSunday: true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id:"q1m3",
+      title:"Month 3 — Finish Strong, Ship Everything",
+      summary:"Weeks 9–12. Final 10 interviews, 4 more essays, niche document, published synthesis.",
+      weeks: [
+        {
+          id:"q1m3w9", title:"Week 9",
+          goal:"Essay 9 published. 23 interviews done. Start synthesis article.",
+          locked: true,
+          days: [
+            {id:"q1m3w9d1",label:"Mon",type:"interview",title:"Interviews #21 and #22",time:"2–3 hrs",instruction:"Two more interviews. You're in the final stretch. Ask one new question you haven't asked before: 'If you had to solve this problem yourself without any external help, how would you do it?' This reveals DIY workarounds — which are often the seed of product ideas.",resources:[{name:"Mom Test",url:"https://www.momtestbook.com/"}]},
+            {id:"q1m3w9d2",label:"Tue",type:"write",title:"Synthesis Article — First Draft (Long Form)",time:"3 hrs",instruction:"Begin writing the 'What I learned from 30 conversations' article. This is a long-form piece (800–1200 words). Draft it in Substack but do not publish yet. Structure: (1) Why I talked to these people, (2) What I expected vs what I found, (3) The 3 biggest patterns, (4) What I'm going to do about it. Use exact quotes from your notes.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w9d3",label:"Wed",type:"write",title:"Essay 9 Draft",time:"2 hrs",instruction:"Write Essay 9. At this point, you have been publishing for 2 months. What's gotten easier? Write about the act of writing itself — what you've learned about your own thinking through the process of writing publicly. Meta-essay. 500 words.",resources:[{name:"Paul Graham — Writing",url:"https://paulgraham.com/writing44.html"}]},
+            {id:"q1m3w9d4",label:"Thu",type:"interview",title:"Interview #23",time:"1–2 hrs",instruction:"Continue interviews. You need 30 by end of Week 12. Pace: 7 more interviews in 4 weeks. Conduct one today. After this interview: does your niche feel more certain or less certain? If less certain, why?",resources:[{name:"Mom Test",url:"https://www.momtestbook.com/"}]},
+            {id:"q1m3w9d5",label:"Fri",type:"ship",title:"Publish Essay 9",time:"1 hr",instruction:"Publish Essay 9. Paste URL.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w9d6",label:"Sat",type:"build",title:"Niche Selection Document — Finalise",time:"2 hrs",instruction:"Finalise your Niche Selection Document. It must include: niche name, customer type, problem in their words (3+ direct quotes), current solutions they use, willingness to pay evidence, competitor analysis summary, your argument for and against this niche, and your final decision. Save as PDF or publish as a private Substack post. Paste the URL or document in evidence.",resources:[{name:"Paul Graham — Ideas",url:"https://paulgraham.com/startupideas.html"}]},
+            {id:"q1m3w9d7",label:"Sun",type:"log",title:"Sunday Log #9",time:"30 min",instruction:"Standard log. One addition: what is the hardest thing about Month 3 so far?",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}],isSunday:true}
+          ]
+        },
+        {
+          id:"q1m3w10", title:"Week 10",
+          goal:"25 interviews done. Essay 10 published. Synthesis article drafted.",
+          locked: true,
+          days: [
+            {id:"q1m3w10d1",label:"Mon",type:"interview",title:"Interviews #24 and #25",time:"2–3 hrs",instruction:"Two interviews. 25 is a milestone. At this point, write a one-paragraph summary of each of the 3 biggest patterns you've identified. These paragraphs become the core of your synthesis article.",resources:[{name:"Mom Test",url:"https://www.momtestbook.com/"}]},
+            {id:"q1m3w10d2",label:"Tue",type:"study",title:"Sell in Parallel — Revisit the Core Principle",time:"2 hrs",instruction:"Read Paul Graham's 'Do Things That Don't Scale.' Read YC's guide on talking to users. Re-read the Q1 thesis. You have 2 weeks left. Are you ready to move to Q2 (building)? What skills or knowledge do you still feel weak on? List honestly in evidence field.",resources:[{name:"Paul Graham — Do Things That Don't Scale",url:"https://paulgraham.com/ds.html"},{name:"YC Library",url:"https://www.ycombinator.com/library"}]},
+            {id:"q1m3w10d3",label:"Wed",type:"write",title:"Essay 10 Draft",time:"2 hrs",instruction:"Essay 10. Topic: 'The 3 things I learned from talking to [number] strangers about their work.' Use your interview data. This is practice for your synthesis article — it's a shorter version of the same material. 600 words.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w10d4",label:"Thu",type:"interview",title:"Interview #26",time:"1–2 hrs",instruction:"Interview #26. Ask a question you haven't asked before: 'What would have to be true for you to spend ₹X per month on a tool that solved this problem?' Name a specific number based on what you know about your niche.",resources:[{name:"Mom Test",url:"https://www.momtestbook.com/"}]},
+            {id:"q1m3w10d5",label:"Fri",type:"ship",title:"Publish Essay 10",time:"1 hr",instruction:"Publish Essay 10. 10 published essays is a significant milestone. Paste URL.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w10d6",label:"Sat",type:"write",title:"Synthesis Article — Second Draft",time:"2 hrs",instruction:"Second draft of your '30 conversations' synthesis article. Incorporate feedback from anyone who read Essay 10. Make it more specific, more evidenced, harder to dismiss.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w10d7",label:"Sun",type:"log",title:"Sunday Log #10",time:"30 min",instruction:"Standard log. Count: how many interviews completed? How many essays published? How many weeks left?",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}],isSunday:true}
+          ]
+        },
+        {
+          id:"q1m3w11", title:"Week 11",
+          goal:"28 interviews done. Essay 11 published. Synthesis article nearly complete.",
+          locked: true,
+          days: [
+            {id:"q1m3w11d1",label:"Mon",type:"interview",title:"Interviews #27 and #28",time:"2–3 hrs",instruction:"Two more interviews. You are 2 away from 30. Today: can you get both done? Push hard. Even if it's uncomfortable to ask strangers for time.",resources:[{name:"Mom Test",url:"https://www.momtestbook.com/"}]},
+            {id:"q1m3w11d2",label:"Tue",type:"write",title:"Essay 11 Draft — Letter to Your Q1 Self",time:"2 hrs",instruction:"Write a 600-word letter to yourself at the start of Q1. What did you think would happen? What actually happened? What were you wrong about? What were you right about? This is one of the most valuable exercises — it forces honest retrospection. Draft on Substack.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w11d3",label:"Wed",type:"interview",title:"Interview #29",time:"1–2 hrs",instruction:"Interview #29. You're one away from the Q1 milestone. After this one: write your final interview synthesis — what do you now know that you didn't at the start? What would you tell someone starting interviews for the first time?",resources:[{name:"Mom Test",url:"https://www.momtestbook.com/"}]},
+            {id:"q1m3w11d4",label:"Thu",type:"build",title:"Q1 Evidence Package — Compile Everything",time:"2 hrs",instruction:"Create your Q1 evidence package: (1) Folder or document with 30 interview notes, (2) Links to all 12 essays, (3) Niche selection document, (4) Competitor map, (5) All 12 Sunday logs. This package is what you would show someone to prove Q1 happened. If anything is missing, this is the day to fill it.",resources:[]},
+            {id:"q1m3w11d5",label:"Fri",type:"ship",title:"Publish Essay 11",time:"1 hr",instruction:"Publish Essay 11. Paste URL. 11 published essays.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w11d6",label:"Sat",type:"write",title:"Synthesis Article — Final Draft",time:"2 hrs",instruction:"Final draft of your synthesis article. Read it out loud. Cut everything that doesn't make a non-reader want to keep reading. This is your most important piece of writing in Q1.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w11d7",label:"Sun",type:"log",title:"Sunday Log #11",time:"30 min",instruction:"Standard log. One question: are you ready for Q2? What are you nervous about?",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}],isSunday:true}
+          ]
+        },
+        {
+          id:"q1m3w12", title:"Week 12",
+          goal:"30 interviews. 12 essays published. Synthesis published. Q1 complete.",
+          locked: true,
+          days: [
+            {id:"q1m3w12d1",label:"Mon",type:"interview",title:"Interview #30 — The Final One",time:"1–2 hrs",instruction:"Interview #30. You made it to the milestone. After this interview, do not move on immediately. Sit with it. Write: what does it feel like to have talked to 30 strangers about their work? What surprised you most about the process — not the content, the process itself?",resources:[{name:"Mom Test",url:"https://www.momtestbook.com/"}]},
+            {id:"q1m3w12d2",label:"Tue",type:"ship",title:"Publish the Synthesis Article",time:"2 hrs",instruction:"Publish 'What I learned from 30 conversations.' This is the centrepiece of Q1. Share it everywhere you have an audience. Paste the URL. This is non-negotiable Q1 evidence.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w12d3",label:"Wed",type:"write",title:"Essay 12 Draft — Q1 Summary",time:"2 hrs",instruction:"Final essay of Q1. Write your honest account of the quarter: what you did, what you didn't do, what you learned, what surprised you, what you would do differently. 600–800 words. Publish this one too.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w12d4",label:"Thu",type:"build",title:"Write Your Q1 Quarter Summary",time:"1–2 hrs",instruction:"Write the Q1 quarter summary (the one that goes at the top of the master prompt for Q2 onward). One honest paragraph: what worked, what failed, what you learned, what you'd do differently. This paragraph will travel with you for the rest of the 2 years. Make it honest.",resources:[]},
+            {id:"q1m3w12d5",label:"Fri",type:"ship",title:"Publish Essay 12 — Final Ship of Q1",time:"1 hr",instruction:"Publish Essay 12. You've now shipped 12 essays in 12 weeks. Paste URL.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}]},
+            {id:"q1m3w12d6",label:"Sat",type:"rest",title:"Rest — You Finished Q1",time:"Free",instruction:"Genuine rest. You've completed 12 weeks. Do not plan Q2 today. Do not consume curriculum content. Rest. Tomorrow is your final Sunday log and the formal end of Q1.",resources:[]},
+            {id:"q1m3w12d7",label:"Sun",type:"log",title:"Sunday Log #12 — Q1 Final Log",time:"45 min",instruction:"Your final Q1 Sunday log. Standard fields plus the full Q1 Quarter Summary. This log is the formal end of Quarter 1. Verify the end-of-quarter checklist in full. Publish on Substack. Paste URL here as evidence that Q1 is complete.",resources:[{name:"Your Substack",url:"https://open.substack.com/pub/winslowgoldsmith"}],isSunday:true}
+          ]
+        }
+      ]
+    }
+  ],
+  checklist: [
+    "30 interview notes exist as a document I can share",
+    "12 published essays exist with live URLs",
+    "I have selected one niche and written a 500-word defense of the decision",
+    "I have identified at least 3 real people who have a problem I might solve",
+    "12 Sunday logs exist and are published",
+    "Competitor map: 10 businesses with revenue estimates and models",
+    "Synthesis article 'What I learned from 30 conversations' is published",
+    "I have NOT bought another online course this quarter"
+  ]
+};
+
+// ══════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════
+function save(key, val) {
+  try { localStorage.setItem('wg_' + key, JSON.stringify(val)); } catch(e) {}
+}
+function load(key, def) {
+  try {
+    const v = localStorage.getItem('wg_' + key);
+    return v !== null ? JSON.parse(v) : def;
+  } catch(e) { return def; }
+}
+
+// ══════════════════════════════════════════════
+// STATUS PANEL
+// ══════════════════════════════════════════════
+function saveStatus() {
+  const fields = ['niche','revenue','subscribers','followers','interviews','hours','shipped','need','worked','failed','surprised','confused','why-not'];
+  const data = {};
+  fields.forEach(f => {
+    const el = document.getElementById('s-' + f);
+    if (el) data[f] = el.value;
+  });
+  save('status', data);
+}
+
+function loadStatus() {
+  const data = load('status', {});
+  const fields = ['niche','revenue','subscribers','followers','interviews','hours','shipped','need','worked','failed','surprised','confused','why-not'];
+  fields.forEach(f => {
+    const el = document.getElementById('s-' + f);
+    if (el && data[f] !== undefined) el.value = data[f];
+  });
+}
+
+// ══════════════════════════════════════════════
+// QUARTER TOGGLE
+// ══════════════════════════════════════════════
+function toggleQuarter(id) {
+  const q = document.getElementById(id);
+  q.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════
+// CURRENT WEEK TRACKING
+// ══════════════════════════════════════════════
+function getCurrentWeek() {
+  return load('current_week', 'q1m1w1');
+}
+function setCurrentWeek(wid) {
+  save('current_week', wid);
+  updateBanner();
+}
+
+// ══════════════════════════════════════════════
+// BUILD Q1
+// ══════════════════════════════════════════════
+function buildQ1() {
+  const container = document.getElementById('q1-months');
+  const currentWeek = getCurrentWeek();
+
+  Q1_DATA.months.forEach(month => {
+    const mDiv = document.createElement('div');
+    mDiv.className = 'month';
+    mDiv.id = month.id;
+
+    const completedWeeks = month.weeks.filter(w => isWeekComplete(w.id)).length;
+    const totalWeeks = month.weeks.length;
+
+    mDiv.innerHTML = `
+      <div class="month-header" onclick="toggleMonth('${month.id}')">
+        <span class="month-label">Month</span>
+        <span class="month-title">${month.title}</span>
+        <span class="month-progress-text">${completedWeeks}/${totalWeeks} weeks</span>
+        <span class="quarter-toggle">▶</span>
+      </div>
+      <div class="month-body">
+        <div style="padding:0.6rem 0.5rem 0; font-size:0.8rem; color:var(--muted); font-style:italic;">${month.summary}</div>
+        <div class="month-weeks" id="${month.id}-weeks"></div>
+      </div>`;
+    container.appendChild(mDiv);
+
+    const weeksContainer = document.getElementById(month.id + '-weeks');
+
+    month.weeks.forEach((week, wi) => {
+      const isLocked = week.locked && !load('week_unlocked_' + week.id, false);
+      const isCurrentWeek = week.id === currentWeek;
+      const completedDays = week.days.filter(d => load('day_done_' + d.id, false)).length;
+      const totalDays = week.days.length;
+      const pct = Math.round((completedDays / totalDays) * 100);
+
+      const wDiv = document.createElement('div');
+      wDiv.className = 'week' + (isLocked ? ' locked' : '') + (isCurrentWeek ? ' current' : '');
+      wDiv.id = week.id;
+
+      wDiv.innerHTML = `
+        <div class="week-header" onclick="toggleWeek('${week.id}', ${isLocked})">
+          <span class="week-label">${week.title}</span>
+          <span class="week-goal">${week.goal}</span>
+          <span class="week-stats">${completedDays}/${totalDays} days</span>
+          ${isLocked ? '<span class="lock-icon">🔒</span>' : ''}
+        </div>
+        <div class="week-body">
+          ${isLocked ? `
+            <div class="unlock-bar">
+              <span>🔒 Locked — complete last week's Sunday log first, or:</span>
+              <input type="text" id="unlock-reason-${week.id}" placeholder="Reason for unlocking early...">
+              <button class="btn btn-secondary" onclick="unlockWeek('${week.id}')">Unlock Anyway</button>
+            </div>` : ''}
+          <div class="week-summary">
+            <strong>Week Goal</strong>
+            ${week.goal}
+          </div>
+          <div class="week-progress">
+            <div class="week-progress-bar"><div class="week-progress-fill" id="prog-${week.id}" style="width:${pct}%"></div></div>
+            <div class="week-progress-label">${completedDays} of ${totalDays} days complete (${pct}%)</div>
+          </div>
+          <div class="days-grid" id="days-${week.id}"></div>
+          ${isCurrentWeek ? `<div style="margin-top:0.8rem;"><button class="btn btn-success" onclick="setCurrentWeek('${getNextWeekId(week.id)}')">Mark Week Complete → Next Week</button></div>` : ''}
+        </div>`;
+      weeksContainer.appendChild(wDiv);
+
+      if (!isLocked || load('week_unlocked_' + week.id, false)) {
+        buildDays(week, document.getElementById('days-' + week.id));
+      }
+    });
+  });
+
+  // Build checklist
+  const checksContainer = document.getElementById('q1-checks');
+  Q1_DATA.checklist.forEach((item, i) => {
+    const checked = load('q1check_' + i, false);
+    const div = document.createElement('div');
+    div.className = 'checklist-item';
+    div.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} onchange="saveCheck('q1check_${i}', this.checked)"> <span>${item}</span>`;
+    checksContainer.appendChild(div);
+  });
+}
+
+function saveCheck(key, val) {
+  save(key, val);
+}
+
+function isWeekComplete(wid) {
+  return load('week_complete_' + wid, false);
+}
+
+function getNextWeekId(wid) {
+  const allWeeks = [];
+  Q1_DATA.months.forEach(m => m.weeks.forEach(w => allWeeks.push(w.id)));
+  const idx = allWeeks.indexOf(wid);
+  return allWeeks[idx + 1] || wid;
+}
+
+function toggleMonth(id) {
+  const m = document.getElementById(id);
+  m.classList.toggle('open');
+}
+
+function toggleWeek(id, isLocked) {
+  if (isLocked && !load('week_unlocked_' + id, false)) {
+    const w = document.getElementById(id);
+    w.classList.toggle('open');
+    return;
+  }
+  const w = document.getElementById(id);
+  w.classList.toggle('open');
+}
+
+function unlockWeek(wid) {
+  const reason = document.getElementById('unlock-reason-' + wid);
+  const r = reason ? reason.value.trim() : '';
+  if (!r) { alert('Please write a reason first.'); return; }
+  save('week_unlocked_' + wid, true);
+  save('week_unlock_reason_' + wid, r);
+  const week = findWeek(wid);
+  if (week) {
+    const daysContainer = document.getElementById('days-' + wid);
+    if (daysContainer) buildDays(week, daysContainer);
+  }
+  document.getElementById(wid).classList.remove('locked');
+  showToast('Week unlocked');
+}
+
+function findWeek(wid) {
+  for (const m of Q1_DATA.months) {
+    for (const w of m.weeks) {
+      if (w.id === wid) return w;
+    }
+  }
+  return null;
+}
+
+function buildDays(week, container) {
+  container.innerHTML = '';
+  week.days.forEach(day => {
+    const isDone = load('day_done_' + day.id, false);
+    const isOpen = load('day_open_' + day.id, false);
+    const evidence = load('day_evidence_' + day.id, '');
+    const sundayLog = day.isSunday ? load('sunday_log_' + day.id, {what:'',number:'',decision:''}) : null;
+
+    const dDiv = document.createElement('div');
+    dDiv.className = 'day' + (isDone ? ' completed' : '') + (day.isSunday ? ' sunday' : '') + (isOpen ? ' open' : '');
+    dDiv.id = 'day-' + day.id;
+
+    const resourceLinks = day.resources.map(r =>
+      `<a class="resource-link" href="${r.url}" target="_blank" rel="noopener">↗ ${r.name}</a>`
+    ).join('');
+
+    const sundayFields = day.isSunday ? `
+      <div class="sunday-log">
+        <div class="sunday-log-title">📋 Sunday Log Entry</div>
+        <div class="log-field"><label>What shipped this week (paste URL)</label>
+          <input type="text" value="${sundayLog.what||''}" placeholder="https://..." onchange="saveSundayField('${day.id}','what',this.value)"></div>
+        <div class="log-field"><label>One number (subscribers, views, interviews, ₹ earned — anything real)</label>
+          <input type="text" value="${sundayLog.number||''}" placeholder="e.g. 47 subscribers" onchange="saveSundayField('${day.id}','number',this.value)"></div>
+        <div class="log-field"><label>One decision you made this week and why</label>
+          <textarea onchange="saveSundayField('${day.id}','decision',this.value)">${sundayLog.decision||''}</textarea></div>
+      </div>` : '';
+
+    dDiv.innerHTML = `
+      <div class="day-header">
+        <input type="checkbox" class="day-check" ${isDone ? 'checked' : ''} onchange="toggleDayDone('${day.id}', this.checked)" onclick="event.stopPropagation()">
+        <span class="day-label">${day.label}</span>
+        <span class="day-type type-${day.type}">${day.type}</span>
+        <span class="day-title" onclick="toggleDay('${day.id}')">${day.title}</span>
+        <span class="day-time">${day.time}</span>
+      </div>
+      <div class="day-body">
+        <div class="day-instruction">${day.instruction}</div>
+        ${day.resources.length > 0 ? `
+          <div class="resources">
+            <div class="resources-label">Resources</div>
+            ${resourceLinks}
+          </div>` : ''}
+        ${sundayFields}
+        <div class="evidence-field">
+          <label>${day.isSunday ? 'Sunday Log URL + Notes' : 'Evidence — paste URL, exact quotes, notes, screenshot descriptions'}</label>
+          <textarea onchange="saveDayEvidence('${day.id}', this.value)">${evidence}</textarea>
+        </div>
+      </div>`;
+    container.appendChild(dDiv);
+  });
+}
+
+function toggleDay(id) {
+  const d = document.getElementById('day-' + id);
+  const isOpen = d.classList.toggle('open');
+  save('day_open_' + id, isOpen);
+}
+
+function toggleDayDone(id, val) {
+  save('day_done_' + id, val);
+  const d = document.getElementById('day-' + id);
+  if (val) d.classList.add('completed');
+  else d.classList.remove('completed');
+  updateWeekProgress(id);
+  showToast(val ? 'Day marked complete' : 'Day unmarked');
+}
+
+function saveDayEvidence(id, val) {
+  save('day_evidence_' + id, val);
+  showToast('Saved');
+}
+
+function saveSundayField(dayId, field, val) {
+  const log = load('sunday_log_' + dayId, {});
+  log[field] = val;
+  save('sunday_log_' + dayId, log);
+  showToast('Saved');
+}
+
+function updateWeekProgress(dayId) {
+  // Find which week this day belongs to
+  for (const m of Q1_DATA.months) {
+    for (const w of m.weeks) {
+      if (w.days.some(d => d.id === dayId)) {
+        const completed = w.days.filter(d => load('day_done_' + d.id, false)).length;
+        const pct = Math.round((completed / w.days.length) * 100);
+        const fill = document.getElementById('prog-' + w.id);
+        if (fill) fill.style.width = pct + '%';
+        const label = fill ? fill.parentElement.nextElementSibling : null;
+        if (label) label.textContent = `${completed} of ${w.days.length} days complete (${pct}%)`;
+        updateBanner();
+        return;
+      }
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+// BANNER
+// ══════════════════════════════════════════════
+function updateBanner() {
+  const currentWeekId = getCurrentWeek();
+  const week = findWeek(currentWeekId);
+  if (!week) return;
+  document.getElementById('banner-week-label').textContent = '— ' + week.title + ' —';
+  document.getElementById('banner-week-goal').textContent = week.goal;
+  const completed = week.days.filter(d => load('day_done_' + d.id, false)).length;
+  const total = week.days.length;
+  const pct = Math.round((completed / total) * 100);
+  document.getElementById('banner-progress-text').textContent = `${completed} of ${total} days complete`;
+  document.getElementById('banner-fill').style.width = pct + '%';
+}
+
+// ══════════════════════════════════════════════
+// CLAUDE PROMPT MODAL
+// ══════════════════════════════════════════════
+function getAllSundayLogs() {
+  const logs = [];
+  Q1_DATA.months.forEach(m => m.weeks.forEach(w => {
+    w.days.filter(d => d.isSunday).forEach(d => {
+      const sl = load('sunday_log_' + d.id, null);
+      const evidence = load('day_evidence_' + d.id, '');
+      if (sl && (sl.what || sl.number || sl.decision || evidence)) {
+        logs.push(`${d.label} ${w.title}:\n  Shipped: ${sl.what||'—'}\n  Number: ${sl.number||'—'}\n  Decision: ${sl.decision||'—'}\n  Notes: ${evidence||'—'}`);
+      }
+    });
+  }));
+  return logs.join('\n\n');
+}
+
+function getAllInterviewEvidence() {
+  const items = [];
+  Q1_DATA.months.forEach(m => m.weeks.forEach(w => {
+    w.days.filter(d => d.type === 'interview').forEach(d => {
+      const evidence = load('day_evidence_' + d.id, '');
+      if (evidence) items.push(`${d.title}:\n${evidence}`);
+    });
+  }));
+  return items.join('\n\n') || '—';
+}
+
+function getAllShipEvidence() {
+  const items = [];
+  Q1_DATA.months.forEach(m => m.weeks.forEach(w => {
+    w.days.filter(d => d.type === 'ship' || d.type === 'build').forEach(d => {
+      const evidence = load('day_evidence_' + d.id, '');
+      if (evidence) items.push(`${d.title}: ${evidence}`);
+    });
+  }));
+  return items.join('\n') || '—';
+}
+
+function getUndoneDays() {
+  const undone = [];
+  Q1_DATA.months.forEach(m => m.weeks.forEach(w => {
+    if (w.id === getCurrentWeek()) {
+      w.days.filter(d => !load('day_done_' + d.id, false)).forEach(d => {
+        undone.push(`${d.label}: ${d.title}`);
+      });
+    }
+  }));
+  return undone.join('\n') || 'All days this week are checked complete';
+}
+
+function getLastSundayLog() {
+  let lastLog = null;
+  Q1_DATA.months.forEach(m => m.weeks.forEach(w => {
+    w.days.filter(d => d.isSunday).forEach(d => {
+      const sl = load('sunday_log_' + d.id, null);
+      const evidence = load('day_evidence_' + d.id, '');
+      if (sl && (sl.what || sl.number || sl.decision)) lastLog = `Shipped: ${sl.what||'—'}\nNumber: ${sl.number||'—'}\nDecision: ${sl.decision||'—'}\nNotes: ${evidence||'—'}`;
+    });
+  }));
+  return lastLog || '— Not yet written —';
+}
+
+function openModal() {
+  const s = load('status', {});
+  const currentWeekId = getCurrentWeek();
+  const week = findWeek(currentWeekId);
+  const weekName = week ? week.title : currentWeekId;
+
+  // Count completed interviews
+  let interviewCount = 0;
+  Q1_DATA.months.forEach(m => m.weeks.forEach(w => {
+    w.days.filter(d => d.type === 'interview' && load('day_done_' + d.id, false)).forEach(() => interviewCount++);
+  }));
+
+  const prompt = `MASTER PROMPT — 2 Year Builder Curriculum
+
+About me:
+Name: Winslow Goldsmith
+Location: Shillong, Meghalaya, India
+Started: June 2026
+Substack: https://open.substack.com/pub/winslowgoldsmith
+Curriculum: https://winslowgoldsmit.github.io/curriculum/
+Starting point: Complete beginner. No niche, no product, no customers, no technical skills.
+
+Three rules that cannot be broken:
+One week at a time. Never jump ahead.
+Evidence only. Published URLs, transactions, interview notes. No self grading.
+If I am consuming without shipping, stop everything and call it out.
+
+MY CURRENT STATUS:
+Quarter: Q1 — Thinking, Seeing, Writing
+Week number: ${weekName}
+Current niche or focus area: ${s.niche || 'not decided yet'}
+Revenue this month: ₹${s.revenue || '0'}
+Substack subscribers: ${s.subscribers || '0'}
+Social followers: ${s.followers || '0'}
+Interviews completed: ${s.interviews || interviewCount || '0'}
+Things shipped this quarter:
+${s.shipped || '— not filled —'}
+Hours spent working this week: ${s.hours || '0'}
+
+Accountability check:
+What I committed to last week: [See last Sunday log below]
+What I actually did: ${getAllShipEvidence()}
+What I did not do:
+${getUndoneDays()}
+Why I did not do it: ${s['why-not'] || '— not filled —'}
+
+What worked this week and why: ${s.worked || '— not filled —'}
+
+What failed this week and why: ${s.failed || '— not filled —'}
+
+What surprised you: ${s.surprised || '— not filled —'}
+
+What you are confused or stuck on: ${s.confused || '— not filled —'}
+
+Verbatim evidence:
+Interview notes:
+${getAllInterviewEvidence()}
+
+Last Sunday log:
+${getLastSundayLog()}
+
+Links to everything shipped:
+${getAllShipEvidence()}
+
+What I need today: ${s.need || 'Tell me what I should be doing right now.'}
+
+Last updated: ${new Date().toDateString()}`;
+
+  document.getElementById('modal-prompt').value = prompt;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function copyPrompt() {
+  const ta = document.getElementById('modal-prompt');
+  ta.select();
+  try {
+    navigator.clipboard.writeText(ta.value).then(() => showToast('Copied to clipboard!'));
+  } catch(e) {
+    document.execCommand('copy');
+    showToast('Copied!');
+  }
+}
+
+// ══════════════════════════════════════════════
+// EXPORT / IMPORT / RESET
+// ══════════════════════════════════════════════
+function exportData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('wg_')) data[k] = localStorage.getItem(k);
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'winslow-builder-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup downloaded');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        Object.keys(data).forEach(k => localStorage.setItem(k, data[k]));
+        showToast('Data imported — reloading...');
+        setTimeout(() => location.reload(), 1200);
+      } catch(err) { alert('Invalid backup file.'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function confirmReset() {
+  if (confirm('This will delete ALL your progress, evidence, and logs. This cannot be undone.\n\nAre you absolutely sure?')) {
+    if (confirm('Last chance. Delete everything?')) {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('wg_')) keys.push(k);
+      }
+      keys.forEach(k => localStorage.removeItem(k));
+      showToast('All data cleared — reloading...');
+      setTimeout(() => location.reload(), 1200);
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ══════════════════════════════════════════════
+// AUTO-SAVE STATUS ON ALL TEXTAREA/INPUT CHANGES
+// ══════════════════════════════════════════════
+document.addEventListener('change', e => {
+  if (e.target.closest('#status-panel')) saveStatus();
+});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  loadStatus();
+  buildQ1();
+  updateBanner();
+
+  // Open Q1 and first month/week by default on first visit
+  if (!load('visited', false)) {
+    save('visited', true);
+    document.getElementById('q1m1').classList.add('open');
+    document.getElementById('q1m1w1').classList.add('open');
+  }
+});
+</script>
+</body>
+</html>
